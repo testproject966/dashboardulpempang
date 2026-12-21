@@ -1633,16 +1633,36 @@ function handleFiles(files){
   }catch(e){toast('Excel gagal diproses: '+e.message)}};
   fr.readAsArrayBuffer(file);
 }
-async function uploadBatches(groups){
-  if(!groups.length){toast('Tidak ada sheet yang dikenali.');return}
-  const jobs=[];groups.forEach(g=>{for(let i=0;i<g.rows.length;i+=100)jobs.push({sheet:g.sheet,rows:g.rows.slice(i,i+100)})});
+async async function uploadBatches(groups){
+ if(!groups.length){toast('Tidak ada sheet yang dikenali.');return}
+ const jobs=[];groups.forEach(g=>{for(let i=0;i<g.rows.length;i+=100)jobs.push({sheet:g.sheet,rows:g.rows.slice(i,i+100),first:i===0})});
+ const canonical={teknik:'Teknik Jaringan',transaksi:'Transaksi Energi',pelayanan:'Pelayanan Pelanggan',k3l:'K3L',pengusahaan:'Pengusahaan',KPI:'KPI',PENJUALAN:'PENJUALAN',PLGTARIF:'PLG/TARIF',PLGKATEGORI:'PLG/KATEGORI',PLGKEC:'PLG/KEC',ASET:'ASET',SDM:'SDM',TAD:'TAD'};
+ try{
+  const initial=await apiGet({api:'health'});
+  if(!initial||initial.ok!==true)throw new Error('Koneksi API tidak sehat. Upload dibatalkan.');
+  let snapshot={};(initial.sheets||[]).forEach(x=>snapshot[x.name]=Number(x.rows)||0);
+  let confirmed=0;
   for(let i=0;i<jobs.length;i++){
-    if(uploadCancelled){setProgress(0,'Upload dibatalkan');return}
-    const j=jobs[i];setProgress(i/jobs.length*100,'Mengirim '+j.sheet+' batch '+(i+1)+'/'+jobs.length);
-    try{await apiPost({api:'appendRows',sheet:j.sheet,rows:j.rows});}catch(e){toast('Upload gagal: '+e.message);return}
-    await new Promise(r=>setTimeout(r,80));
+   if(uploadCancelled){setProgress(0,'Upload dibatalkan');return}
+   const j=jobs[i],target=canonical[j.sheet]||j.sheet,before=snapshot[target]||0;
+   const expected=Math.max(0,j.rows.length-(j.first?1:0));
+   setProgress(i/jobs.length*100,'Mengirim '+j.sheet+' batch '+(i+1)+'/'+jobs.length);
+   await apiPost({api:'appendRows',sheet:j.sheet,rows:j.rows});
+   await new Promise(r=>setTimeout(r,500));
+   const check=await apiGet({api:'health'});
+   if(!check||check.ok!==true)throw new Error('Upload terkirim tetapi verifikasi Spreadsheet gagal.');
+   const found=(check.sheets||[]).find(x=>x.name===target);
+   const after=found?Number(found.rows)||0:0;
+   if(expected>0&&after-before<expected)throw new Error('Data '+j.sheet+' belum terkonfirmasi tersimpan. Periksa deployment Apps Script dan akses Spreadsheet.');
+   snapshot[target]=after;confirmed+=Math.max(0,after-before);
   }
-  setProgress(100,'Upload selesai — memuat data terbaru');setTimeout(load,700);
+  setProgress(100,'Terverifikasi: '+confirmed+' baris baru');
+  toast('Upload terverifikasi • '+confirmed+' baris baru tersimpan di Spreadsheet.');
+  setTimeout(load,700);
+ }catch(e){
+  setProgress(0,'Verifikasi gagal');
+  toast('Upload belum dapat dipastikan: '+(e.message||e));
+ }
 }
 async function openInput(sheet){
  const meta={teknik:['Teknik Jaringan','teknik'],transaksi:['Transaksi Energi','transaksi'],pelayanan:['Pelayanan Pelanggan','pelayanan'],k3l:['K3L','k3l'],pengusahaan:['Pengusahaan','pengusahaan'],KPI:['KPI','KPI']}[sheet||'KPI'];
