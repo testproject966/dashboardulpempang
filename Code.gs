@@ -110,19 +110,25 @@ function appendRows(sheetName,rows){
   const ss=db_();
   let sh=ss.getSheetByName(name);
   if(!sh) sh=ss.insertSheet(name);
-  const existingHeaders=sh.getLastColumn()>0&&sh.getLastRow()>0?sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0]:[];
-  if(!existingHeaders.length || existingHeaders.every(x=>x==='')){
-    sh.getRange(1,1,1,rows[0].length).setValues([rows[0].map((x,i)=>String(x||('Kolom '+(i+1))) )]);
+  let width=sh.getLastColumn();
+  let headers=width&&sh.getLastRow()>0?sh.getRange(1,1,1,width).getValues()[0].map(x=>String(x||'').trim()):[];
+  const incomingHeader=(rows[0]||[]).map(x=>String(x??'').trim());
+  const headerMatches=headers.length>0&&incomingHeader.length>0&&
+    incomingHeader.slice(0,headers.length).every((x,i)=>x.toLowerCase()===headers[i].toLowerCase());
+  if(!headers.length||headers.every(x=>!x)){
+    if(!incomingHeader.length)throw new Error('Baris header file tidak ditemukan.');
+    sh.getRange(1,1,1,incomingHeader.length).setValues([incomingHeader]);
+    headers=incomingHeader;width=headers.length;rows=rows.slice(1);
+  }else if(headerMatches){
     rows=rows.slice(1);
   }
-  if(rows.length){
-    const width=sh.getLastColumn();
-    const normalized=rows.map(r=>Array.from({length:width},(_,i)=>r[i]??''));
-    sh.getRange(sh.getLastRow()+1,1,normalized.length,width).setValues(normalized);
-  }
-  return {count:rows.length,sheet:name};
+  if(!rows.length)return {count:0,sheet:name,message:'Header dikenali; tidak ada baris data.'};
+  const widest=Math.max(...rows.map(r=>Array.isArray(r)?r.length:0));
+  if(widest>width)throw new Error('Jumlah kolom file ('+widest+') melebihi kolom sheet '+name+' ('+width+'). Samakan header sebelum upload agar data tidak terpotong.');
+  const normalized=rows.map(r=>Array.from({length:width},(_,i)=>r[i]??''));
+  sh.getRange(sh.getLastRow()+1,1,normalized.length,width).setValues(normalized);
+  return {count:normalized.length,sheet:name};
 }
-
 function addRecord(sheetName,row){
   const name=apiSheetName_(sheetName);
   const ss=db_();
@@ -373,6 +379,8 @@ function getPengusahaanDashboard(filters){
 
   return {
     ok:true,
+    updated:Utilities.formatDate(new Date(),CFG.TZ,'dd MMMM yyyy HH:mm'),
+    periodLabel:pLatest?String(period_(pLatest)||'Periode terbaru'):'Belum ada data',
     filters:{year:filters.year||'',month:filters.month||''},
     sheets:{
       penjualan:penjualan,
@@ -423,7 +431,8 @@ function getSheet_(name){
 
 function filterPengusahaanPeriod_(rows,f){
   return rows.filter(r=>{
-    const ym=periodFromText_(r['BULAN']||r['Tanggal']||'');
+    const raw=fieldPeng_(r,['BULAN','PERIODE','TANGGAL','Tahun Bulan','Tanggal Penjualan'],/(^bulan$|periode|tanggal|date|tahun bulan)/);
+    const ym=periodFromText_(raw);
     if(f.year && ym.year && String(ym.year)!==String(f.year)) return false;
     if(f.month && Number(f.month)>0 && ym.month && Number(ym.month)!==Number(f.month)) return false;
     return true;
@@ -501,7 +510,13 @@ function numPeng_(v){
 
 function latestPenjualan_(rows){
   if(!rows.length)return null;
-  return rows[rows.length-1];
+  const periodOf=row=>periodFromText_(fieldPeng_(row,['BULAN','PERIODE','TANGGAL','Tahun Bulan','Tanggal Penjualan'],/(^bulan$|periode|tanggal|date|tahun bulan)/));
+  return rows.slice().sort((a,b)=>{
+    const x=periodOf(a),y=periodOf(b);
+    const ax=(Number(x.year)||0)*100+(Number(x.month)||0);
+    const by=(Number(y.year)||0)*100+(Number(y.month)||0);
+    return ax-by;
+  }).pop();
 }
 
 function aggregateTwoCol_(rows,labelKey,valueKey){
