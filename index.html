@@ -1029,9 +1029,14 @@ function render(){
  else mod(CUR);
 }
 function home(){
+ // Render the main dashboard from the primary getData response.
+ // Do not block the HOME screen on the separate Pengusahaan endpoint.
+ if(!D||!D.summary){
+  content.innerHTML='<div class="data-panel"><div class="empty">Menyiapkan data dashboard…</div></div>';
+  return;
+ }
+ kpiHome();
  setHeroMode('home','BRIGHT ULP EMPANG','EXECUTIVE COMMAND CENTER • Monitoring Kinerja Unit Terpadu');
- content.innerHTML='<div class="data-panel"><div class="empty">Memuat ringkasan pengusahaan dari Google Spreadsheet...</div></div>';
- apiGet({api:'getPengusahaanDashboard',year:document.getElementById('year').value,month:document.getElementById('month').value}).then(x=>{PE=x;businessHomeRender(x)}).catch(e=>{content.innerHTML='<div class="data-panel"><div class="empty">Data belum dapat dimuat. Periksa koneksi Google Apps Script lalu tekan Refresh.</div></div>';toast('Gagal memuat ringkasan: '+e.message)});
 }
 function kpiHome(){
  setHeroMode('module','KPI ULP','Monitoring pekerjaan dan pencapaian kinerja unit');
@@ -2017,6 +2022,24 @@ html body .nav .nav-sub button{min-height:31px!important}
  html body .kpi .val{font-size:21px!important}
 }
 
+</style>
+<style id="bright-final-runtime-fix">
+/* FINAL OVERRIDE — ensure the published HOME hero and dashboard styles win the legacy cascade */
+html body #hero.hero{background:linear-gradient(115deg,#123d68 0%,#1768a6 58%,#078e9f 100%)!important;color:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 9px 24px rgba(20,73,117,.13)!important;padding:25px 26px 22px!important;min-height:0!important}
+html body #hero.hero .eyebrow,html body #hero.hero h2,html body #hero.hero p{color:#fff!important}
+html body #hero.hero .eyebrow{color:#d8edf8!important;font-weight:800!important;letter-spacing:1.1px!important}
+html body #hero.hero h2{font-size:27px!important;font-weight:750!important;letter-spacing:-.5px!important}
+html body #hero.hero p{color:#e8f3fb!important}
+html body #hero.hero .hero-btn{background:#fff!important;color:#174a7e!important;border:1px solid #fff!important;border-radius:8px!important}
+html body #hero.hero .hero-btn.yellow-btn{background:#ffd54f!important;color:#243b53!important;border-color:#ffd54f!important}
+html body #hero.hero .hero-actions select{background:#fff!important;color:#243b53!important;border-radius:8px!important}
+html body #homeUpload.upload-strip{background:#fff!important;border:1px solid #e1e8f0!important;border-radius:10px!important}
+html body #dropZone.drop-zone{background:rgba(5,38,68,.24)!important;border:1px dashed rgba(255,255,255,.65)!important;border-radius:10px!important;color:#fff!important}
+html body #dropZone.drop-zone strong,html body #dropZone.drop-zone small{color:#fff!important}
+html body .kpi,html body .panel,html body .data-panel,html body .summary-card{background:#fff!important;border:1px solid #e1e7ef!important;border-radius:11px!important;box-shadow:0 2px 8px rgba(28,52,82,.045)!important}
+html body .kpi .val{color:#172b4d!important;font-weight:700!important}
+html body .kpi .lbl,html body .kpi .sub{color:#687b91!important}
+@media(max-width:720px){html body #hero.hero{padding:19px 16px!important}html body #hero.hero h2{font-size:22px!important}}
 </style>
 </body>
 </html>
