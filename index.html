@@ -996,7 +996,7 @@ async function checkApiHealth(){
   return null;
  }finally{if(btn)btn.disabled=false}
 }
-async function apiData(){return apiGet({api:'getData'})}
+async function apiData(){return apiGet({api:'getData',...f()})}
 async function load(){
  const host=document.getElementById('content');
  try{
@@ -1028,15 +1028,27 @@ function render(){
  else if(CUR==='pengusahaan')pengusahaanDashboard();
  else mod(CUR);
 }
-function home(){
- // Render the main dashboard from the primary getData response.
- // Do not block the HOME screen on the separate Pengusahaan endpoint.
- if(!D||!D.summary){
-  content.innerHTML='<div class="data-panel"><div class="empty">Menyiapkan data dashboard…</div></div>';
-  return;
- }
- kpiHome();
+let HOME_REQUEST_SEQ=0;
+async function home(){
+ const request=++HOME_REQUEST_SEQ;
  setHeroMode('home','BRIGHT ULP EMPANG','EXECUTIVE COMMAND CENTER • Monitoring Kinerja Unit Terpadu');
+ content.innerHTML='<div class="data-panel"><div class="empty">Mengambil data terbaru dari Google Spreadsheet…<br><small>Dashboard sedang menyinkronkan dataset Pengusahaan dan KPI operasional.</small></div></div>';
+ try{
+  const params={api:'getPengusahaanDashboard',year:year.value,month:month.value,status:status.value};
+  const x=await apiGet(params);
+  if(request!==HOME_REQUEST_SEQ)return;
+  if(!x||x.ok===false)throw new Error((x&&x.error)||'Respons data Pengusahaan tidak valid.');
+  if(!x.sheets||!x.cards)throw new Error('Struktur data Pengusahaan tidak lengkap. Periksa deployment Apps Script.');
+  PE=x;
+  businessHomeRender(x);
+  const stamp=document.getElementById('updated');
+  if(stamp&&x.updated)stamp.textContent='Data diperbarui '+x.updated;
+ }catch(e){
+  if(request!==HOME_REQUEST_SEQ)return;
+  const msg=String(e&&e.message||e||'Kesalahan tidak diketahui');
+  content.innerHTML='<div class="data-panel"><div class="pro-empty"><span>⚠</span><b>Data Pengusahaan belum berhasil dimuat</b><small>'+esc(msg)+'</small><small>Periksa koneksi Apps Script, nama sheet Pengusahaan, dan deployment Web App.</small><button class="pro-outline-btn" style="margin-top:12px" onclick="home()">↻ Coba muat ulang</button><button class="pro-outline-btn" style="margin:12px 0 0 8px" onclick="checkApiHealth()">Uji koneksi API</button></div></div>';
+  toast('Gagal menyinkronkan data Pengusahaan: '+msg);
+ }
 }
 function kpiHome(){
  setHeroMode('module','KPI ULP','Monitoring pekerjaan dan pencapaian kinerja unit');
@@ -1109,7 +1121,7 @@ function businessHomeRender(x){
  }).join('');
  const sales=sheets.penjualan||[];
  const salesPreview=sales.length?'<div class="data-table-wrap pro-table-wrap"><table class="pro-table"><thead><tr>'+Object.keys(sales[0]).slice(0,6).map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+sales.slice(0,5).map(r=>'<tr>'+Object.keys(sales[0]).slice(0,6).map(k=>'<td>'+esc(formatSourceCell_(r[k],k))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="pro-panel-foot"><span>Menampilkan 5 record pertama dari '+fmt(sales.length)+' record.</span><button class="pro-link-btn" onclick="module(\'penjualan\')">Lihat seluruh data →</button></div>':'<div class="pro-empty compact"><span>▤</span><b>Belum ada data penjualan untuk ditampilkan</b><small>Pastikan sheet Penjualan terisi dan API telah terhubung.</small></div>';
- const period=(x.latest&&x.latest.BULAN)||'Periode terbaru';
+ const period=x.periodLabel||(x.latest&&(x.latest.BULAN||x.latest.PERIODE||x.latest.Tanggal))||'Periode terbaru';
  const opsSummary=(D&&D.summary)||{};
  const opsDefs=[['teknik','Teknik Jaringan','🔧'],['transaksi','Transaksi Energi','⚡'],['pelayanan','Pelayanan Pelanggan','👥'],['k3l','K3L','🦺']];
  const opsCards='<div class="bright-ops-grid">'+opsDefs.map(d=>{const q=opsSummary[d[0]]||{};const rate=Math.max(0,Math.min(100,Number(q.rate)||0));const tone=rate>=80?'good':rate>=50?'warn':'risk';const status=rate>=80?'BAIK':rate>=50?'PERLU PANTAU':'PERLU TINDAK LANJUT';return '<article class="bright-ops-card" data-ops="'+d[0]+'"><div class="bright-ops-top"><span class="bright-ops-icon">'+d[2]+'</span><span class="bright-ops-status '+tone+'">'+status+'</span></div><h4>'+d[1]+'</h4><div class="bright-ops-metric"><strong>'+rate.toLocaleString('id-ID',{maximumFractionDigits:1})+'%</strong><span>penyelesaian</span></div><div class="bright-ops-track"><span class="'+tone+'" style="width:'+rate+'%"></span></div><div class="bright-ops-foot"><span>'+fmt(q.selesai||0)+' selesai</span><span>'+fmt(q.total||0)+' total</span></div></article>';}).join('')+'</div>';
@@ -1245,7 +1257,7 @@ function loadPengusahaanSub(m){
  const descriptions={penjualan:'Realisasi energi, periode penjualan, dan detail transaksi pengusahaan.',pelanggan:'Ringkasan data pelanggan berdasarkan tarif, kategori, dan kecamatan.',aset:'Inventarisasi aset dan data pendukung jaringan.',sdm:'Ringkasan sumber daya manusia yang tercatat pada dataset pengusahaan.',tad:'Data tenaga alih daya dan informasi pendukung pengusahaan.'};
  setHeroMode('module',titles[m],'Data langsung dari Google Spreadsheet • Pengusahaan');
  content.innerHTML='<div class="pro-welcome"><div><div class="pro-eyebrow">DATA EXPLORER / PENGUSAHAAN</div><h2>'+titles[m]+'</h2><p>'+descriptions[m]+'</p></div><div class="pro-period"><small>STATUS PEMUATAN</small><strong>Memuat data…</strong><span>Google Spreadsheet</span></div></div><div class="module-summary pro-summary"><div class="summary-card"><small>Jumlah Record</small><strong>—</strong><span>Data hasil API</span></div><div class="summary-card"><small>Periode</small><strong>—</strong><span>Periode sumber</span></div><div class="summary-card"><small>Kolom Data</small><strong>—</strong><span>Struktur tabel</span></div><div class="summary-card"><small>Status Dataset</small><strong>MEMUAT</strong><span>Menunggu respons</span></div></div><div class="data-panel pro-data-panel"><div class="pro-panel-head"><div><span class="pro-panel-icon">▤</span><div><h3>Rincian '+titles[m]+'</h3><p>Data bersumber dari Google Spreadsheet, tanpa mengubah data sumber.</p></div></div></div><div class="empty">Menghubungkan ke sumber data…</div></div>';
- apiGet({api:'getPengusahaanDashboard',year:document.getElementById('year').value,month:document.getElementById('month').value}).then(x=>{
+ apiGet({api:'getPengusahaanDashboard',year:document.getElementById('year').value,month:document.getElementById('month').value,status:document.getElementById('status').value}).then(x=>{
   PE=x;
   let rows=(x.sheets||{})[m]||[];
   if(m==='pelanggan')rows=[...(x.sheets.tarif||[]),...(x.sheets.kategori||[]),...(x.sheets.kec||[])].map(r=>({...r}));
