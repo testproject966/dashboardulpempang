@@ -1633,7 +1633,7 @@ function handleFiles(files){
   }catch(e){toast('Excel gagal diproses: '+e.message)}};
   fr.readAsArrayBuffer(file);
 }
-async async function uploadBatches(groups){
+async function uploadBatches(groups){
  if(!groups.length){toast('Tidak ada sheet yang dikenali.');return}
  const jobs=[];groups.forEach(g=>{for(let i=0;i<g.rows.length;i+=100)jobs.push({sheet:g.sheet,rows:g.rows.slice(i,i+100),first:i===0})});
  const canonical={teknik:'Teknik Jaringan',transaksi:'Transaksi Energi',pelayanan:'Pelayanan Pelanggan',k3l:'K3L',pengusahaan:'Pengusahaan',KPI:'KPI',PENJUALAN:'PENJUALAN',PLGTARIF:'PLG/TARIF',PLGKATEGORI:'PLG/KATEGORI',PLGKEC:'PLG/KEC',ASET:'ASET',SDM:'SDM',TAD:'TAD'};
