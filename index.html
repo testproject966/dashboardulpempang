@@ -2209,5 +2209,91 @@ html body #content .kpi,html body #content .panel,html body #content .data-panel
 }
 </style>
 
+
+<style id="bright-mobile-native-layout">
+/* Mobile-only composition: intentionally different from the desktop dashboard. */
+@media (max-width:760px){
+  html,body{overflow-x:clip!important;overscroll-behavior-x:none!important}
+  html body .app{display:block!important}
+  html body .main{margin:0!important;width:100%!important;min-width:0!important}
+  html body .side{z-index:100!important;pointer-events:auto!important}
+  html body .top{position:relative!important;z-index:5!important;display:flex!important;align-items:center!important;gap:10px!important;width:auto!important;height:auto!important;min-height:62px!important;margin:8px 10px 0!important;padding:10px 12px!important;border:1px solid #dce6ee!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 16px rgba(16,42,67,.07)!important}
+  html body .brand-line{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;min-width:0!important}
+  html body .brand-line strong{font-size:11px!important;line-height:1.25!important;max-width:180px!important}
+  html body .brand-right{display:none!important}
+  html body .mobile{flex:0 0 42px!important;width:42px!important;height:42px!important;border-radius:12px!important;background:#edf4f8!important;color:#123d5a!important;border:1px solid #d8e5ed!important}
+  html body .live{display:none!important}
+  html body .load-pill{font-size:9px!important;max-width:100%!important}
+  html body .content{padding:13px 12px 36px!important;width:100%!important;max-width:none!important}
+  html body #hero.hero{
+    position:relative!important;isolation:isolate!important;overflow:hidden!important;
+    padding:21px 16px 16px!important;margin:0 0 16px!important;border-radius:20px!important;
+    background:linear-gradient(145deg,#102f4c 0%,#155b7c 58%,#087f83 100%)!important;
+    box-shadow:0 12px 25px rgba(8,55,79,.14)!important;
+  }
+  html body #hero.hero:before,html body #hero.hero:after{pointer-events:none!important;z-index:0!important}
+  html body #hero.hero>*{position:relative!important;z-index:1!important}
+  html body #hero .eyebrow{font-size:9px!important;line-height:1.5!important;letter-spacing:1.15px!important;color:#b9d9e5!important}
+  html body #hero h2{font-size:clamp(21px,6vw,26px)!important;line-height:1.13!important;letter-spacing:-.45px!important;margin:10px 0 7px!important;max-width:100%!important}
+  html body #hero p{font-size:12px!important;line-height:1.55!important;margin:0 0 17px!important;color:#e1f0f4!important}
+  html body #hero .hero-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;width:100%!important;margin:0 0 15px!important;
+    position:relative!important;z-index:4!important;
+  }
+  html body #hero .hero-actions button,html body #hero .hero-actions select{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;
+    margin:0!important;padding:10px 8px!important;border-radius:12px!important;
+    font-size:10px!important;font-weight:850!important;line-height:1.25!important;
+    white-space:normal!important;text-align:center!important;cursor:pointer!important;
+    position:relative!important;z-index:5!important;touch-action:manipulation!important;
+    -webkit-tap-highlight-color:rgba(255,255,255,.15)!important;
+  }
+  html body #hero .hero-actions button{box-shadow:0 3px 9px rgba(0,20,36,.12)!important}
+  html body #hero .hero-actions button.yellow-btn{background:#f2c653!important;color:#19374a!important;border-color:#f2c653!important}
+  html body #hero .hero-actions select{appearance:auto!important;background:#fff!important;color:#243b50!important;border:1px solid #d8e5ed!important}
+  html body #homeUpload.upload-strip{
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+    gap:11px!important;width:100%!important;padding:14px!important;margin:0 0 12px!important;
+    border:1px solid #d9e7ed!important;border-radius:14px!important;background:#f8fbfd!important;
+    position:relative!important;z-index:2!important;
+  }
+  html body #homeUpload strong{font-size:11px!important;line-height:1.4!important}
+  html body #homeUpload small{font-size:10px!important;line-height:1.55!important;margin-top:4px!important}
+  html body #homeUpload .file-tags{display:flex!important;gap:6px!important;flex-wrap:wrap!important}
+  html body #homeUpload .file-tags span{font-size:8px!important;padding:7px 10px!important;border-radius:20px!important}
+  html body #dropZone.drop-zone{
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:7px!important;min-height:88px!important;width:100%!important;padding:15px 12px!important;
+    border-radius:13px!important;background:rgba(5,35,58,.28)!important;
+    position:relative!important;z-index:3!important;cursor:pointer!important;touch-action:manipulation!important;
+  }
+  html body #dropZone strong{font-size:11px!important;text-align:center!important}
+  html body #dropZone small{font-size:9px!important;text-align:center!important;line-height:1.4!important}
+  html body #content{min-width:0!important;width:100%!important}
+  html body #content .panel,html body #content .pro-panel,html body #content .biz-panel{
+    border-radius:16px!important;padding:14px!important;margin-bottom:13px!important;
+  }
+  html body #content .kpis,html body #content .pro-kpi-grid,html body #content .business-kpis,html body #content .pe-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+  }
+  html body #content .kpi,html body #content .pro-kpi-card,html body #content .biz-kpi,html body #content .pe-kpi{
+    min-width:0!important;padding:12px!important;border-radius:14px!important;
+  }
+  html body #content .grid,html body #content .pe-grid,html body #content .pro-analytics-grid{
+    grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+  }
+  html body #content .chart,html body #content .pe-chart{max-width:100%!important}
+  html body #content button,html body #content select,html body #content input{touch-action:manipulation!important}
+}
+@media(max-width:390px){
+  html body .content{padding-left:10px!important;padding-right:10px!important}
+  html body #hero.hero{padding:18px 13px 14px!important}
+  html body #hero .hero-actions{gap:8px!important}
+  html body #hero .hero-actions button,html body #hero .hero-actions select{min-height:46px!important;font-size:9px!important}
+  html body #hero h2{font-size:21px!important}
+}
+</style>
 </body>
 </html>
